@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ResearchAI — Smart Research Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- PARTICLES BACKGROUND -->
+  <div class="particles" id="particles"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">◈</span>
+        <span class="logo-text">Research<em>AI</em></span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-toggle">☰</button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-tab="research" onclick="switchTab('research')">
+        <span class="nav-icon">🔍</span><span class="nav-label">Research</span>
+      </button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+        <span class="nav-icon">📚</span><span class="nav-label">History</span>
+      </button>
+      <button class="nav-btn" data-tab="saved" onclick="switchTab('saved')">
+        <span class="nav-icon">🔖</span><span class="nav-label">Saved</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status" id="api-status">
+        <span class="status-dot"></span>
+        <span class="status-text">API Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main">
+
+    <!-- ===== RESEARCH TAB ===== -->
+    <div class="tab-content active" id="tab-research">
+
+      <!-- HERO SEARCH -->
+      <section class="hero-section">
+        <div class="hero-text">
+          <h1 class="hero-title">What will you<br/><em>discover</em> today?</h1>
+          <p class="hero-sub">AI-powered research — outline, summarize, cite, and export in seconds.</p>
+        </div>
+
+        <div class="search-container">
+          <div class="search-box">
+            <span class="search-icon">◎</span>
+            <input type="text" id="search-input" placeholder="Enter a research topic..." autocomplete="off"/>
+            <button class="search-btn" id="search-btn" onclick="startResearch()">
+              <span>Research</span> <span class="arrow">→</span>
+            </button>
+          </div>
+
+          <div class="search-options">
+            <label class="option-chip">
+              <input type="checkbox" id="opt-outline" checked/>
+              <span>📋 Outline</span>
+            </label>
+            <label class="option-chip">
+              <input type="checkbox" id="opt-summary" checked/>
+              <span>📝 Summary</span>
+            </label>
+            <label class="option-chip">
+              <input type="checkbox" id="opt-keypoints" checked/>
+              <span>⚡ Key Points</span>
+            </label>
+            <label class="option-chip">
+              <input type="checkbox" id="opt-citations" checked/>
+              <span>📌 Citations</span>
+            </label>
+            <label class="option-chip">
+              <input type="checkbox" id="opt-questions"/>
+              <span>❓ Questions</span>
+            </label>
+          </div>
+
+          <div class="suggestions-row">
+            <span class="sugg-label">Try:</span>
+            <button class="sugg-chip" onclick="fillSuggestion('Artificial Intelligence in Healthcare')">AI in Healthcare</button>
+            <button class="sugg-chip" onclick="fillSuggestion('Climate Change Solutions')">Climate Change</button>
+            <button class="sugg-chip" onclick="fillSuggestion('Quantum Computing')">Quantum Computing</button>
+            <button class="sugg-chip" onclick="fillSuggestion('Blockchain Technology')">Blockchain</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOADING STATE -->
+      <div class="loading-state" id="loading-state" style="display:none">
+        <div class="loading-orb">
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+          <span class="orb-icon">◈</span>
+        </div>
+        <p class="loading-text" id="loading-text">Initializing research...</p>
+        <div class="loading-steps" id="loading-steps"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="results-area" id="results-area" style="display:none">
+
+        <!-- RESULTS HEADER -->
+        <div class="results-header">
+          <div>
+            <h2 class="results-topic" id="results-topic">Topic</h2>
+            <p class="results-meta" id="results-meta"></p>
+          </div>
+          <div class="results-actions">
+            <button class="action-pill" onclick="saveCurrentResearch()">🔖 Save</button>
+            <button class="action-pill" onclick="copyAllContent()">📋 Copy</button>
+            <button class="action-pill primary" onclick="exportToPDF()">⬇ Export PDF</button>
+          </div>
+        </div>
+
+        <!-- TABS ROW -->
+        <div class="result-tabs" id="result-tabs"></div>
+
+        <!-- RESULT PANELS -->
+        <div class="result-panels" id="result-panels"></div>
+
+        <!-- FOLLOW UP -->
+        <div class="followup-section">
+          <h3 class="followup-title">💬 Ask a follow-up question</h3>
+          <div class="followup-box">
+            <input type="text" id="followup-input" placeholder="Ask anything about this topic..."/>
+            <button onclick="askFollowUp()">Ask AI →</button>
+          </div>
+          <div class="followup-answer" id="followup-answer"></div>
+        </div>
+
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" id="empty-state">
+        <div class="empty-grid">
+          <div class="empty-card">
+            <div class="empty-icon">🧠</div>
+            <h3>AI-Powered Outline</h3>
+            <p>Get a structured research outline with sections and subsections instantly</p>
+          </div>
+          <div class="empty-card">
+            <div class="empty-icon">📝</div>
+            <h3>Smart Summary</h3>
+            <p>Comprehensive summary covering all major aspects of your topic</p>
+          </div>
+          <div class="empty-card">
+            <div class="empty-icon">⚡</div>
+            <h3>Key Insights</h3>
+            <p>The most important points distilled into digestible bullet points</p>
+          </div>
+          <div class="empty-card">
+            <div class="empty-icon">📌</div>
+            <h3>Auto Citations</h3>
+            <p>Generated references and citations in APA format for your report</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== HISTORY TAB ===== -->
+    <div class="tab-content" id="tab-history">
+      <div class="tab-header">
+        <h2>Research History</h2>
+        <button class="clear-btn" onclick="clearHistory()">🗑 Clear All</button>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </div>
+
+    <!-- ===== SAVED TAB ===== -->
+    <div class="tab-content" id="tab-saved">
+      <div class="tab-header">
+        <h2>Saved Research</h2>
+        <button class="clear-btn" onclick="clearSaved()">🗑 Clear All</button>
+      </div>
+      <div class="saved-list" id="saved-list"></div>
+    </div>
+
+    <!-- ===== SETTINGS TAB ===== -->
+    <div class="tab-content" id="tab-settings">
+      <div class="tab-header"><h2>Settings</h2></div>
+      <div class="settings-body">
+
+        <div class="settings-section">
+          <h3>🔑 Gemini API Key</h3>
+          <p class="settings-desc">Get your free API key from <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a></p>
+          <div class="api-input-row">
+            <input type="password" id="api-key-input" placeholder="Paste your Gemini API key here..."/>
+            <button onclick="saveApiKey()">Save Key</button>
+          </div>
+          <p class="api-saved-msg" id="api-saved-msg"></p>
+        </div>
+
+        <div class="settings-section">
+          <h3>🌐 Research Depth</h3>
+          <div class="depth-options">
+            <label class="depth-opt">
+              <input type="radio" name="depth" value="brief"/> 
+              <span><strong>Brief</strong> — Quick overview</span>
+            </label>
+            <label class="depth-opt">
+              <input type="radio" name="depth" value="standard" checked/>
+              <span><strong>Standard</strong> — Balanced depth</span>
+            </label>
+            <label class="depth-opt">
+              <input type="radio" name="depth" value="detailed"/>
+              <span><strong>Detailed</strong> — In-depth analysis</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>📄 Export Format</h3>
+          <div class="depth-options">
+            <label class="depth-opt">
+              <input type="radio" name="export" value="pdf" checked/>
+              <span><strong>PDF</strong></span>
+            </label>
+            <label class="depth-opt">
+              <input type="radio" name="export" value="txt"/>
+              <span><strong>Plain Text</strong></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>🎨 Theme</h3>
+          <div class="depth-options">
+            <label class="depth-opt">
+              <input type="radio" name="theme" value="dark" checked onchange="setTheme('dark')"/>
+              <span><strong>Dark</strong></span>
+            </label>
+            <label class="depth-opt">
+              <input type="radio" name="theme" value="light" onchange="setTheme('light')"/>
+              <span><strong>Light</strong></span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
